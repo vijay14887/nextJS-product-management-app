@@ -5,6 +5,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import { GET_products } from "@/app/api/products/route";
+import { PATCH_products } from "@/app/api/products/route";
+import { POST_products } from "@/app/api/products/route";
+import { DELETE_products } from "@/app/api/products/route";
+import { json } from "stream/consumers";
 
 type Product = {
   _id: string;
@@ -271,14 +275,10 @@ export default function DashboardPage() {
         price: Number(form.price),
       };
 
-      const response = await axios.post(
-        "/api/products",
-        payload,
-        { headers }
-      );
+      const response = await POST_products(payload, headers);
 
-      console.log("Product Created:", response.data);
-
+      console.log("Produt Created:", JSON.stringify(response));
+      const data = response?.data;
       // Refresh products after creation
       const updatedProducts = await getProducts();
 
@@ -339,13 +339,10 @@ export default function DashboardPage() {
         price: Number(form.price),
       };
 
-      const response = await axios.patch(
-        `/api/products?id=${editingProductId}`,
-        payload,
-        { headers }
-      );
+      const response = await PATCH_products(editingProductId, payload, headers);
 
-      console.log("Product Updated:", response.data);
+      console.log("product Updated:", JSON.stringify(response));
+      const data = response?.data;
 
       const updatedProducts = await getProducts();
 
@@ -399,11 +396,8 @@ export default function DashboardPage() {
       if (!headers) return;
 
       setDeletingProductId(id);
-
-      await axios.delete(`/api/products?id=${id}`, {
-        headers,
-      });
-
+      const response = await DELETE_products(id, headers);
+      console.log(response.data);
       setProducts((previousProducts) =>
         previousProducts.filter((product) => product._id !== id)
       );
@@ -678,8 +672,8 @@ export default function DashboardPage() {
                   <p
                     role="status"
                     className={`text-sm font-semibold ${messageType === "success"
-                        ? "text-green-600"
-                        : "text-red-600"
+                      ? "text-green-600"
+                      : "text-red-600"
                       }`}
                   >
                     {formMessage}
@@ -713,10 +707,10 @@ export default function DashboardPage() {
 
             <h3
               className={`mt-3 text-xl font-bold ${loading
-                  ? "text-amber-600"
-                  : error
-                    ? "text-rose-600"
-                    : "text-emerald-600"
+                ? "text-amber-600"
+                : error
+                  ? "text-rose-600"
+                  : "text-emerald-600"
                 }`}
             >
               {loading

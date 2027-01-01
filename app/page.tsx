@@ -36,7 +36,7 @@ export default function LoginPage() {
       console.log("responseABCD", JSON.stringify(response));
       const data = response?.data;
       console.log("data", JSON.stringify(data));
-        if (data?.status === 200 && data?.message === "Logged IN Successfully") {
+      if (data?.status === 200 && data?.message === "Logged IN Successfully") {
         // Save token in Local Storage
         localStorage.setItem("authToken", data?.token);
         // Redirect to Dashboard

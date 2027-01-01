@@ -122,7 +122,7 @@ export async function POST_signup(reload: {
 
   } catch (error) {
     if (axios.isAxiosError(error)) {
-    console.error("POST API Error:", error.response?.data);
+      console.error("POST API Error:", error.response?.data);
 
       return NextResponse.json(
         {
@@ -134,10 +134,64 @@ export async function POST_signup(reload: {
       );
     }
 
-    
+
+  }
+}
+// POST: Create Product
+export async function POST(request: Request) {
+  try {
+
+    const headers = getAuthHeaders(request);
+
+    if (!headers) {
+      return NextResponse.json(
+        { message: "Authentication token is missing" },
+        { status: 401 }
+      );
+    }
+
+    const body = await request.json();
+
+    const response = await axios.post(API_URL, body, {
+      headers,
+    });
+
+    console.log("response", response);
+
+    return NextResponse.json(response.data, {
+      status: response.status,
+    });
+
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      console.error("POST API Error:", error.response?.data);
+
+      return NextResponse.json(
+        {
+          message: error.response?.data?.message ||
+            "Unable to create product",
+          details: error.response?.data,
+        },
+        { status: error.response?.status || 500 }
+      );
+    }
+
+    return NextResponse.json(
+      { message: "Something went wrong" },
+      { status: 500 }
+    );
   }
 }
 
+export async function POST_products(payload: any, headers: any) {
+  const response = await axios.post(
+    "/api/products",
+    payload,
+    { headers }
+  );
+
+  return response;
+}
 // GET: Prodcut Token
 export async function GET_products() {
   try {
@@ -163,24 +217,15 @@ export async function GET_products() {
 export async function PATCH(request: Request) {
   try {
     const headers = getAuthHeaders(request);
-
-    if (!headers) {
-      return NextResponse.json(
-        { message: "Authentication token is missing" },
-        { status: 401 }
-      );
-    }
-
     const id = new URL(request.url).searchParams.get("id");
+    const body = await request.json();
 
-    if (!id) {
+    if (!headers || !id) {
       return NextResponse.json(
-        { message: "Product ID is missing" },
+        { message: "Token or Product ID is missing" },
         { status: 400 }
       );
     }
-
-    const body = await request.json();
 
     const response = await axios.patch(
       `${API_URL}/${id}`,
@@ -188,32 +233,28 @@ export async function PATCH(request: Request) {
       { headers }
     );
 
-    return NextResponse.json(response.data, {
-      status: response.status,
-    });
+    return NextResponse.json(response.data);
 
   } catch (error) {
-    if (axios.isAxiosError(error)) {
-      console.error("Update Product Error:", error.response?.data);
-
-      return NextResponse.json(
-        {
-          message: "Unable to update product",
-          details: error.response?.data,
-        },
-        { status: error.response?.status || 500 }
-      );
-    }
-
     return NextResponse.json(
-      { message: "Something went wrong" },
+      { message: "Update failed" },
       { status: 500 }
     );
   }
 }
+export async function PATCH_products(id: string, payload: any, headers: any) {
+  const response = await axios.patch(
+    `/api/products?id=${id}`,
+    payload,
+    { headers }
+  );
+
+  return response;
+}
 
 // DELETE: Delete product
 export async function DELETE(request: Request) {
+  console.log("DELETE API ROUTE CALLED");
   try {
     const headers = getAuthHeaders(request);
 
@@ -232,10 +273,13 @@ export async function DELETE(request: Request) {
         { status: 400 }
       );
     }
-
+    console.log("Backend URL:", API_URL);
+    console.log("Product ID:", id);
     const response = await axios.delete(
       `${API_URL}/${id}`,
-      { headers }
+      {
+        headers,
+      }
     );
 
     return NextResponse.json(response.data, {
@@ -244,6 +288,8 @@ export async function DELETE(request: Request) {
 
   } catch (error) {
     if (axios.isAxiosError(error)) {
+      console.error("Delete Status:", error.response?.status);
+      console.error("Delete Details:", error.response?.data);
       console.error("Delete Product Error:", error.response?.data);
 
       return NextResponse.json(
@@ -260,4 +306,12 @@ export async function DELETE(request: Request) {
       { status: 500 }
     );
   }
+}
+export async function DELETE_products(id: string, headers: any) {
+  const response = await axios.delete(
+    `/api/products?id=${id}`,
+    { headers }
+  );
+
+  return response;
 }

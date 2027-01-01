@@ -1,6 +1,6 @@
 
 "use client";
-import { useState, SyntheticEvent} from "react";
+import { useState, SyntheticEvent } from "react";
 import Link from "next/link";
 import { POST_signup } from "../api/products/route";
 
@@ -27,15 +27,15 @@ export default function SignupPage() {
       const response = await POST_signup(reload);
 
       setMessage(
-        
-         response.data?.message || "Account created successfully!"
-          
+
+        response.data?.message || "Account created successfully!"
+
       );
     } catch (error) {
-      
-        setMessage("Something went wrong.");
-      }
-    
+
+      setMessage("Something went wrong.");
+    }
+
   }
 
   return (
